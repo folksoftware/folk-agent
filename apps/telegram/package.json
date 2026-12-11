@@ -1,0 +1,12 @@
+{
+  "name": "@folk-agent/telegram",
+  "private": true,
+  "description": "Telegram chat.",
+  "type": "module",
+  "dependencies": {
+    "@folk-agent/core": "workspace:*",
+    "@folk-agent/link": "workspace:*",
+    "@folk-agent/runtime": "workspace:*",
+    "telegram-md-entities": "^0.9.1"
+  }
+}
