@@ -1,0 +1,12 @@
+{
+  "name": "@folk-agent/mcp",
+  "private": true,
+  "description": "MCP client: connects to MCP servers and calls their tools. pi-mcp for now.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-mcp": "^1.10.0"
+  }
+}

@@ -6,6 +6,7 @@
   "dependencies": {
     "@folk-agent/core": "workspace:*",
     "@folk-agent/link": "workspace:*",
+    "@folk-agent/mcp": "workspace:*",
     "@folk-agent/models": "workspace:*",
     "@folk-agent/runtime": "workspace:*",
     "ws": "^8.23.3"
