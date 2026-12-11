@@ -1,0 +1,160 @@
+/* folk.observer look: Commit Mono only, its palette and cursors, grass as the one accent. */
+
+@font-face { font-family: "Commit Mono"; src: url("./fonts/CommitMono-400-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Commit Mono"; src: url("./fonts/CommitMono-700-Regular.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #121113;
+  --raised: #1a191b;
+  --raised-2: #232225;
+  --border: #262626;
+  --border-strong: #3f3f46;
+  --text: #fafafa;
+  --text-dim: #a1a1aa;
+  --text-faint: #71717a;
+  --grass: #a1e770;
+  --grass-tint: color-mix(in srgb, var(--grass) 14%, transparent);
+  /* Packet kinds. */
+  --call: #7fb2f0;
+  --commit: #e6c06b;
+  --view: var(--grass);
+  --ext: #c4a1f0;
+  --font: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 8px;
+
+  /* Type scale, largest first: step title, page tabs, inspector tabs and caption text, controls and content, meta. */
+  --size-1: 1rem;
+  --size-2: 0.875rem;
+  --size-3: 0.8125rem;
+  --size-4: 0.75rem;
+  --size-5: 0.6875rem;
+
+  --cursor: -webkit-image-set(url(/cursor/cursor@2x.png) 2x) 5 5, default;
+  --cursor-pressed: -webkit-image-set(url(/cursor/cursor_pressed@2x.png) 2x) 5 5, default;
+  --cursor-hand: -webkit-image-set(url(/cursor/hand@2x.png) 2x) 16 4, pointer;
+  --cursor-hand-pressed: -webkit-image-set(url(/cursor/hand_pressed@2x.png) 2x) 16 4, pointer;
+  --cursor-i-beam: -webkit-image-set(url(/cursor/ibeam@2x.png) 2x) 16 16, text;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { display: flex; margin: 0; background: var(--bg); color: var(--text); font: var(--size-2)/1.6 var(--font); -webkit-font-smoothing: antialiased; cursor: var(--cursor); }
+body:active { cursor: var(--cursor-pressed); }
+::selection { background: var(--grass); color: var(--bg); }
+main { flex: 1; min-width: 0; padding: 48px 24px; }
+#demo { max-width: 1200px; margin: 0 auto; }
+p, h3, pre { cursor: var(--cursor-i-beam); }
+code { font: inherit; color: var(--text-dim); }
+button { font: inherit; color: inherit; cursor: var(--cursor-hand); }
+button:active:not(:disabled) { cursor: var(--cursor-hand-pressed); }
+button:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
+
+.sidebar { position: sticky; top: 0; flex: none; display: flex; flex-direction: column; gap: 2px; width: 180px; height: 100vh; padding: 48px 12px; border-right: 1px solid var(--border); }
+.sidebar button { padding: 6px 12px; border: 0; border-radius: 6px; background: none; color: var(--text-faint); font-size: var(--size-2); text-align: left; transition: background-color 120ms ease, color 120ms ease; }
+.sidebar button:hover { color: var(--text); }
+.sidebar button.on { background: var(--grass-tint); color: var(--grass); }
+
+.tabs { display: flex; gap: 24px; margin: 0 0 24px; border-bottom: 1px solid var(--border); }
+.tabs button { position: relative; padding: 0 0 10px; border: 0; background: none; color: var(--text-faint); font-size: var(--size-2); }
+.tabs button:hover, .tabs button.on { color: var(--text); }
+.tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--grass); }
+.tabs button.dot::before { content: ""; position: absolute; top: 4px; right: -10px; width: 6px; height: 6px; border-radius: 50%; background: var(--grass); }
+
+.switch { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--raised); }
+.switch button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text-faint); font-size: var(--size-4); transition: background-color 120ms ease, color 120ms ease; }
+.switch button:hover { color: var(--text); }
+.switch button.on { background: var(--grass-tint); color: var(--grass); }
+
+.btn { height: 2rem; padding: 0 0.85rem; border: 1px solid var(--border); border-radius: 999px; background: var(--raised); color: var(--text-dim); font-size: var(--size-4); transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease; }
+.btn:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+.btn:disabled { opacity: 0.5; pointer-events: none; }
+.btn.primary { min-width: 4.5rem; border-color: transparent; background: var(--grass); color: var(--bg); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--grass) 85%, #fff); color: var(--bg); }
+
+.card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--raised); overflow: hidden; }
+.note { margin: 12px 0 0; color: var(--text-faint); font-size: var(--size-4); }
+
+.stage { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+svg.scene { display: block; width: 100%; height: auto; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 0 16px 12px; color: var(--text-faint); font-size: var(--size-5); }
+.legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--c); }
+
+.caption { display: flex; flex-direction: column; padding: 20px; }
+.caption .count { color: var(--text-faint); font-size: var(--size-5); }
+.caption h3 { margin: 6px 0 8px; font-size: var(--size-1); font-weight: 700; line-height: 1.35; }
+.caption p { margin: 0; color: var(--text-dim); font-size: var(--size-3); }
+.refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.refs code { padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-faint); font-size: var(--size-5); }
+.controls { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 24px; }
+.progress { height: 2px; margin-top: 16px; border-radius: 1px; background: var(--border); overflow: hidden; }
+.progress div { width: 0; height: 100%; background: var(--grass); transition: width .3s; }
+
+/* Diagram text is in SVG units: the diagram renders at about 0.83 of them, so 15 shows near 12.5px. */
+.scene .node rect { fill: var(--raised-2); stroke: var(--border); stroke-width: 1; transition: all .3s; }
+.scene .node text { font: 15px var(--font); fill: var(--text); }
+.scene .node text.sub { font-size: 12px; fill: var(--text-faint); }
+.scene .node.hl rect { fill: var(--grass-tint); stroke: var(--grass); stroke-width: 1.5; }
+.scene .node.off, .scene .box.off { opacity: .25; }
+.box rect { fill: none; stroke: var(--border-strong); stroke-dasharray: 4 4; }
+.box text { font: 12px var(--font); fill: var(--text-faint); }
+.wire { fill: none; stroke: var(--border); stroke-width: 2; transition: stroke .2s; }
+.wire.active { stroke: var(--text-faint); }
+.packet text { font: 12px var(--font); }
+.packet rect { fill: var(--bg); stroke-width: 1; }
+
+.inspector { margin-top: 16px; padding: 0 20px 20px; }
+.inspector .tabs { margin: 0 0 16px; padding-top: 14px; }
+.inspector .tabs button { font-size: var(--size-3); }
+.pane { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { display: flex; flex-direction: column; height: 280px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+.panel h4 { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--raised); font-size: var(--size-4); font-weight: 400; }
+.panel h4 small { margin-left: 8px; color: var(--text-faint); font-size: var(--size-5); }
+.panel .body { flex: 1; padding: 10px 12px; overflow: auto; font-size: var(--size-4); }
+.kv { margin: 2px 0; }
+.kv b { color: var(--text-faint); font-weight: 400; }
+.chip { display: block; margin: 4px 0; padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--raised); }
+.chip i { color: var(--text-faint); font-style: normal; }
+.new { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { background: var(--grass-tint); border-color: var(--grass); } 100% { background: var(--raised); } }
+.partial { color: var(--text-dim); }
+.gone { margin-top: 40px; color: var(--text-faint); text-align: center; }
+.section-label { margin: 10px 0 2px; color: var(--text-faint); font-size: var(--size-5); }
+
+.term .help, .term .status { color: var(--text-faint); }
+.term .me { font-weight: 700; }
+.term .err { color: #e0806b; }
+.term .cursor { display: inline-block; width: 7px; background: var(--text); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.bubble { width: fit-content; max-width: 85%; margin: 6px 0; padding: 6px 10px; border-radius: 12px; background: var(--raised-2); }
+.bubble.me { margin-left: auto; background: var(--grass-tint); }
+.bubble.quote { border-left: 2px solid var(--grass); color: var(--text-dim); }
+.typing { color: var(--text-faint); font-size: var(--size-5); }
+
+/* Architecture and Deployment: Graphviz's SVG, colors set by the dot; the page supplies the font and the hover states. */
+#architecture:not([hidden]), #deployment:not([hidden]) { display: flex; flex-direction: column; height: calc(100vh - 96px); }
+.map { position: relative; flex: 1; min-height: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
+.canvas { height: 100%; }
+.canvas > .note { margin: 16px 20px; }
+.canvas svg { display: block; width: 100%; height: 100%; user-select: none; touch-action: none; }
+.canvas svg text { font-family: var(--font); }
+.canvas svg .edge, .canvas svg .node, .canvas svg .cluster { transition: opacity .15s; }
+.canvas svg.focus .edge:not(.hi), .canvas svg.focus .node:not(.hi) { opacity: .25; }
+.canvas svg .edge.hi path { stroke: var(--grass); stroke-width: 1.8; }
+.canvas svg .edge.hi polygon { stroke: var(--grass); fill: var(--grass); }
+.map > .btn { position: absolute; top: 12px; right: 12px; }
+#map svg .opens { cursor: var(--cursor-hand); }
+#map svg .opens:hover path { stroke: var(--grass); }
+.crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: var(--size-3); color: var(--text-faint); }
+.crumbs span { color: var(--text); }
+.crumbs button { padding: 0; border: 0; background: none; color: var(--text-dim); font: inherit; cursor: var(--cursor-hand); }
+.crumbs button:hover { color: var(--grass); }
+.crumbs i { font-style: normal; }
+
+@media (max-width: 960px) {
+  .stage, .pane { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  body { flex-direction: column; }
+  .sidebar { position: static; flex-direction: row; width: auto; height: auto; padding: 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+}

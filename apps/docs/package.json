@@ -1,0 +1,9 @@
+{
+  "name": "@folk-agent/docs",
+  "private": true,
+  "description": "How folk-agent works: an animated walkthrough.",
+  "type": "module",
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

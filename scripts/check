@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Typecheck, format, lint, import rules. `fix`: autofix lint, then format.
+# Typecheck, format, lint, import rules, architecture map. `fix`: autofix lint, then format.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,3 +18,4 @@ pnpm -r exec tsc -p .
 pnpm exec oxfmt --check
 pnpm exec oxlint --deny-warnings
 cruise
+cruise -T json | node apps/docs/check-architecture.mjs

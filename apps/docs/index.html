@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>folk-agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<nav class="sidebar" id="sections">
+  <button data-id="demo" class="on">Demo</button>
+  <button data-id="architecture">Architecture</button>
+  <button data-id="deployment">Deployment</button>
+</nav>
+<main>
+  <section id="demo">
+    <div class="switch" id="scenarios"></div>
+    <div class="stage">
+      <div class="card">
+        <svg class="scene" id="scene" viewBox="0 0 1000 500" role="img" aria-label="System diagram">
+          <g id="wires"></g>
+          <g id="nodes"></g>
+          <g id="packets"></g>
+        </svg>
+        <div class="legend">
+          <span style="--c: var(--call)">method call</span>
+          <span style="--c: var(--commit)">commit to SQLite</span>
+          <span style="--c: var(--view)">view change</span>
+          <span style="--c: var(--ext)">outside world</span>
+        </div>
+      </div>
+      <div class="card caption">
+        <div class="count" id="count"></div>
+        <h3 id="title"></h3>
+        <p id="text"></p>
+        <div class="refs" id="refs"></div>
+        <div class="controls">
+          <button class="btn" id="prev">Back</button>
+          <button class="btn primary" id="play">Play</button>
+          <button class="btn" id="next">Next</button>
+        </div>
+        <div class="progress"><div id="bar"></div></div>
+      </div>
+    </div>
+    <div class="card inspector">
+      <nav class="tabs" id="inspector">
+        <button data-id="screens" class="on">Screens</button>
+        <button data-id="state">State</button>
+      </nav>
+      <div class="pane" id="screens">
+        <div class="panel"><h4>CLI<small>terminal</small></h4><div class="body term" id="pCli"></div></div>
+        <div class="panel"><h4>Telegram<small>private chat</small></h4><div class="body tgchat" id="pTg"></div></div>
+      </div>
+      <div class="pane" id="state" hidden>
+        <div class="panel"><h4>View<small>Chat(root).view</small></h4><div class="body" id="pView"></div></div>
+        <div class="panel"><h4>SQLite<small>data/agent.sqlite</small></h4><div class="body" id="pDb"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" hidden>
+    <nav class="crumbs" id="crumbs"></nav>
+    <div class="map">
+      <div class="canvas" id="map"><p class="note">Drawing the map…</p></div>
+      <button class="btn" id="fit">Fit</button>
+    </div>
+    <p class="note">Live from the code. Click "open ›" to go in; implied imports are hidden.</p>
+  </section>
+
+  <section id="deployment" hidden>
+    <div class="map">
+      <div class="canvas" id="deploy-map"><p class="note">Drawing the deployment…</p></div>
+      <button class="btn" id="deploy-fit">Fit</button>
+    </div>
+    <p class="note">Live from compose.yaml, the Dockerfile and the code.</p>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
