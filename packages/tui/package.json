@@ -1,0 +1,12 @@
+{
+  "name": "@folk-agent/tui",
+  "private": true,
+  "description": "Terminal UI components. pi-tui for now.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-tui": "^1.10.0"
+  }
+}

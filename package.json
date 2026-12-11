@@ -6,6 +6,7 @@
   "scripts": {
     "start:daemon": "scripts/start daemon",
     "start:daemon:offline": "scripts/start daemon:offline",
+    "start:cli": "scripts/start cli",
     "check": "scripts/check",
     "sql": "scripts/sql"
   },

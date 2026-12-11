@@ -1,0 +1,12 @@
+{
+  "name": "@folk-agent/cli",
+  "private": true,
+  "description": "Terminal chat.",
+  "type": "module",
+  "dependencies": {
+    "@folk-agent/core": "workspace:*",
+    "@folk-agent/link": "workspace:*",
+    "@folk-agent/runtime": "workspace:*",
+    "@folk-agent/tui": "workspace:*"
+  }
+}
