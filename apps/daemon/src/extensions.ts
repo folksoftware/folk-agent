@@ -1,6 +1,7 @@
-/** The extensions every conversation selects: today's date, the web tools. */
+/** The extensions every conversation selects: today's date, the web tools, memory. */
 
 import { createRegistry, defineExtension, section } from "@folk-agent/runtime";
+import { MemoryExtension } from "./memory/tools.ts";
 import { Web } from "./web/tools.ts";
 
 const DATE_FORMAT = {
@@ -22,6 +23,7 @@ export function createAgentRegistry() {
 
   registry.install(Today);
   registry.install(Web);
+  registry.install(MemoryExtension);
 
   return registry;
 }

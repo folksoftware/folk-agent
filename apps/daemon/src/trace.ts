@@ -129,6 +129,10 @@ function docState(kind: string, value: Fields): Fields {
     return { queued: (value as InboxState).items?.length ?? 0 };
   }
 
+  if (kind === "folk.memory") {
+    return { notes: Object.keys(value.notes as object).join(",") || "none" };
+  }
+
   if (kind !== "pi.live") {
     return {};
   }

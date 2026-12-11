@@ -16,7 +16,10 @@ import { traceView } from "./trace.ts";
 const log = logger("daemon");
 const onError = (error: HostError) => console.error("chord:", error);
 
-export async function createDaemonHost({ harness, conversation }: Agent, context: Context) {
+export async function createDaemonHost(
+  { harness, conversation, digests }: Agent,
+  context: Context,
+) {
   const facet = defineFacet<Principal>((host) => {
     host.serve(Chat, ({ conversation: name }, _principal, self) => {
       // A factory is synchronous, so every member waits for the conversation itself.
@@ -51,13 +54,16 @@ export async function createDaemonHost({ harness, conversation }: Agent, context
 
             return opened.submit({ type: "input", content: text, entry }, ctx);
           }),
-        note: (content, ctx) => {
+        note: async (content, ctx) => {
           const message = { role: "user" as const, content, timestamp: Date.now() };
           const entry = { kind: NOTE_ENTRY, model: [message] };
-
-          return call("note", { text: content }, (opened) =>
+          const done = await call("note", { text: content }, (opened) =>
             opened.submit({ type: "write", entry }, ctx),
           );
+
+          digests.noted(name);
+
+          return done;
         },
         abort: (ctx) => call("abort", {}, (opened) => opened.abort(ctx)),
         reset: (ctx) => call("reset", {}, (opened) => opened.reset(undefined, ctx)),

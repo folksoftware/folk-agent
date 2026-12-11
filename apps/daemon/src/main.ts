@@ -27,6 +27,7 @@ const failed = agent.harness.closed.then((end) => {
 
 await Promise.race([once(process, "SIGINT"), once(process, "SIGTERM"), failed]);
 await close();
+agent.digests.stop();
 await host.close(context);
 await agent.harness.close(context);
 process.exit(0);

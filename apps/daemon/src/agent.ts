@@ -1,4 +1,4 @@
-/** Opens the durable agent: storage, models, extensions, harness, conversations. */
+/** Opens the durable agent: storage, models, extensions, harness, conversations, memory passes. */
 
 import { mkdirSync } from "node:fs";
 import { DATA_DIR, DATABASE_FILE, ROOT_CONVERSATION } from "@folk-agent/core";
@@ -12,6 +12,7 @@ import {
 import { namedConversations } from "./conversations.ts";
 import { createAgentRegistry } from "./extensions.ts";
 import { instructions } from "./instructions.ts";
+import { createDigests } from "./memory/digests.ts";
 import { DEFAULT_MODEL, selectModel } from "./models.ts";
 import { traceCommits } from "./trace.ts";
 
@@ -43,5 +44,7 @@ export async function openAgent(context: Context) {
   await conversation(ROOT_CONVERSATION, context);
   harness.resume();
 
-  return { harness, conversation, model: spec };
+  const digests = createDigests({ harness, models, model }, conversation, context);
+
+  return { harness, conversation, digests, model: spec };
 }
