@@ -1,0 +1,12 @@
+{
+  "name": "@folk-agent/link",
+  "private": true,
+  "description": "The daemon-client link: contracts, hosts, watches, contexts. Chord for now.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@earendil-works/chord": "^1.10.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@folk-agent/daemon",
+  "private": true,
+  "description": "Owns the agent; serves clients on a Unix socket.",
+  "type": "module",
+  "dependencies": {
+    "@folk-agent/core": "workspace:*",
+    "@folk-agent/link": "workspace:*",
+    "@folk-agent/models": "workspace:*",
+    "@folk-agent/runtime": "workspace:*",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
+  }
+}

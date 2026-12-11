@@ -1,0 +1,12 @@
+{
+  "name": "@folk-agent/runtime",
+  "private": true,
+  "description": "The durable agent runtime: conversations, tools, documents, storage. pi-durable for now.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-durable": "^1.10.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@folk-agent/models",
+  "private": true,
+  "description": "Model calls, providers, message types. pi-ai for now.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "^1.10.0"
+  }
+}

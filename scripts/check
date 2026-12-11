@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Typecheck, format, lint, import rules. `fix`: autofix lint, then format.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+cruise() {
+  pnpm exec depcruise apps packages --config .dependency-cruiser.mjs "$@"
+}
+
+if [[ "${1:-}" == fix ]]; then
+  status=0
+  pnpm exec oxlint --fix || status=$?
+  pnpm exec oxfmt
+  exit "$status"
+fi
+
+pnpm -r exec tsc -p .
+pnpm exec oxfmt --check
+pnpm exec oxlint --deny-warnings
+cruise

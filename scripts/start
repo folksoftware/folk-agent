@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Runs an app here: daemon, daemon:offline (local Ollama), cli, telegram.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+OLLAMA=localhost:11434
+
+case "${1:?usage: scripts/start daemon|daemon:offline|cli|telegram}" in
+  daemon:offline)
+    if ! curl --silent --fail --max-time 2 "$OLLAMA/api/version" > /dev/null; then
+      echo "Ollama is not running ($OLLAMA)" >&2
+      exit 1
+    fi
+
+    export MODEL="${MODEL:-ollama/qwen3.5:4b}"
+    exec node apps/daemon/src/main.ts
+    ;;
+  *)
+    exec node "apps/$1/src/main.ts"
+    ;;
+esac

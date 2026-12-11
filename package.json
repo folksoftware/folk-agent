@@ -1,0 +1,19 @@
+{
+  "name": "folk-agent",
+  "private": true,
+  "description": "An agent: durable, tool-using, with long-term memory.",
+  "type": "module",
+  "scripts": {
+    "start:daemon": "scripts/start daemon",
+    "start:daemon:offline": "scripts/start daemon:offline",
+    "check": "scripts/check",
+    "sql": "scripts/sql"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "dependency-cruiser": "^18.9.1",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^6.0.3"
+  }
+}
