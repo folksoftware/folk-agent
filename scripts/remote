@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Runs against DEPLOY_HOST (.env) over SSH: `deploy`, `cli`, or any docker compose command.
+# INSTANCE=<name> targets instances/<name>/ instead of the main agent.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source ./.env
+export DOCKER_HOST="ssh://$DEPLOY_HOST"
+
+if [[ -n "${INSTANCE:-}" ]]; then
+  dir="instances/$INSTANCE"
+
+  if [[ ! -f "$dir/instructions.md" ]]; then
+    echo "No $dir/instructions.md" >&2
+    exit 1
+  fi
+
+  export COMPOSE_PROJECT_NAME="$INSTANCE-agent"
+  export AGENT_IMAGE="$INSTANCE-agent"
+  export DAEMON_ENV="$dir/daemon.env"
+  export TELEGRAM_ENV="$dir/telegram.env"
+else
+  # Fixed, so the main agent keeps its data volume whatever the checkout is called.
+  export COMPOSE_PROJECT_NAME=folk-agent
+fi
+
+case "${1:-}" in
+  deploy)
+    shift
+    docker compose up --detach --build --remove-orphans "$@"
+    # Each build leaves the old image and 200-450 MB of cache behind.
+    docker image prune --force --filter label=folk-agent
+    docker builder prune --force --max-used-space 2gb
+    ;;
+  cli)
+    exec docker compose exec daemon node apps/cli/src/main.ts
+    ;;
+  *)
+    exec docker compose "$@"
+    ;;
+esac

@@ -8,6 +8,9 @@
     "start:daemon:offline": "scripts/start daemon:offline",
     "start:cli": "scripts/start cli",
     "start:telegram": "scripts/start telegram",
+    "remote:deploy": "scripts/remote deploy",
+    "remote:cli": "scripts/remote cli",
+    "remote:logs": "scripts/remote logs --follow",
     "check": "scripts/check",
     "sql": "scripts/sql"
   },

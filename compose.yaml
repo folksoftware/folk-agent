@@ -1,0 +1,30 @@
+# The daemon and its Telegram client, sandboxed. Against the deploy host: scripts/remote, which sets the variables below
+# for an instance (INSTANCE=<name>: instances/<name>/); unset, they name the main agent.
+
+x-app: &app
+  build: .
+  image: ${AGENT_IMAGE:-folk-agent}
+  volumes: [data:/app/data]
+  # LOG=debug in the shell that deploys adds view changes, partials, polls (packages/core/src/log.ts).
+  environment: [LOG]
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  daemon:
+    <<: *app
+    command: [node, apps/daemon/src/main.ts]
+    env_file: ${DAEMON_ENV:-apps/daemon/.env}
+  telegram:
+    <<: *app
+    command: [node, apps/telegram/src/main.ts]
+    env_file: ${TELEGRAM_ENV:-apps/telegram/.env}
+    # Only the socket; connecting to it needs no write access.
+    volumes: [data:/app/data:ro]
+    depends_on: [daemon]
+
+volumes:
+  data:
