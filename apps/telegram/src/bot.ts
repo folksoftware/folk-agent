@@ -16,7 +16,8 @@ const WEBHOOK_ACTIVE =
  * `chats` maps each served Telegram chat to its conversation. A private chat submits every message. A group notes
  * every message under its sender's name, and submits the ones that mention the bot or reply to it. Every submit has the
  * message's ID as origin: it marks the input as Telegram's, so it is not echoed, and a group answer replies to it.
- * Returns the function that stops polling. Answers come back through the transcripts, not from here.
+ * Every submit and note carries the message as request ID, so a redelivered update is stored once. Returns the
+ * function that stops polling. Answers come back through the transcripts, not from here.
  */
 export function startBot(
   api: TelegramApi,
@@ -62,14 +63,17 @@ export function startBot(
     }
 
     const origin = { messageId: message.message_id };
+    const requestId = `telegram:${chatId}:${message.message_id}`;
 
     if (isPrivate) {
-      return chat.submit({ text, origin }, context);
+      return chat.submit({ text, origin, requestId }, context);
     }
 
     const said = `${from.first_name}: ${text}`;
 
-    return addressed ? chat.submit({ text: said, origin }, context) : chat.note(said, context);
+    return addressed
+      ? chat.submit({ text: said, origin, requestId }, context)
+      : chat.note({ text: said, requestId }, context);
   }
 
   function command(chat: ChatReference, message: Message, text: string) {
@@ -106,10 +110,9 @@ export function startBot(
 
   function poll(offset?: number) {
     api.getUpdates(offset, stopping.signal).then(
-      (updates) => {
-        for (const update of updates) {
-          void handle(update).catch(report);
-        }
+      async (updates) => {
+        // The next poll confirms these to Telegram, so it waits until they are stored.
+        await Promise.all(updates.map((update) => handle(update).catch(report)));
 
         const last = updates.at(-1);
 

@@ -22,17 +22,20 @@ export type Principal = { kind: "daemon" } | { kind: "owner" };
 export const ROOT_CONVERSATION = "root";
 
 export const Chat = remote("folk.chat", {
-  version: 3,
+  version: 4,
   // One object per conversation; new names are created on first use.
   params: { conversation: str() },
   hostAddress: () => Daemon(),
   // Typed, not checked on the wire.
   state: { view: unknown() as Schema<ConversationView> },
   methods: {
-    /** `origin` comes back as the input entry's `data`, for routing the answer. */
-    submit: method(obj({ text: str(), origin: opt(unknown()) })),
-    /** Seen by the model, not answered. */
-    note: method(str()),
+    /**
+     * `origin` comes back as the input entry's `data`, for routing the answer. A `requestId` the conversation has
+     * seen is not submitted again, so a client can retry.
+     */
+    submit: method(obj({ text: str(), origin: opt(unknown()), requestId: opt(str()) })),
+    /** Seen by the model, not answered. `requestId` as in `submit`. */
+    note: method(obj({ text: str(), requestId: opt(str()) })),
     abort: method(),
     reset: method(),
   },

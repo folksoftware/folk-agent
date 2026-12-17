@@ -32,12 +32,12 @@ export const busy: Scenario = {
   steps: [
     {
       title: "Your Telegram message arrives",
-      text: "Submitted with its Telegram message ID as origin.",
+      text: "Submitted with its Telegram message ID as origin and request ID.",
       refs: ["bot.ts"],
       hl: ["tg"],
       flow: [
         [["tgapi>tg", "update", "ext"]],
-        [["tg>chord", "submit({ text, origin })", "call"]],
+        [["tg>chord", "submit({ text, origin, requestId })", "call"]],
         [["chord>conv", "submit(input)", "call"]],
       ],
       apply(s) {

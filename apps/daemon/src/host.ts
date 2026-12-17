@@ -47,18 +47,18 @@ export async function createDaemonHost(
 
       return {
         view,
-        submit: ({ text, origin }, ctx) =>
-          call("submit", { text, origin }, (opened) => {
+        submit: ({ text, origin, requestId }, ctx) =>
+          call("submit", { text, origin, requestId }, (opened) => {
             const entry =
               origin === undefined ? undefined : { kind: INPUT_ENTRY, data: origin as JsonValue };
 
-            return opened.submit({ type: "input", content: text, entry }, ctx);
+            return opened.submit({ type: "input", content: text, entry, requestId }, ctx);
           }),
-        note: async (content, ctx) => {
-          const message = { role: "user" as const, content, timestamp: Date.now() };
+        note: async ({ text, requestId }, ctx) => {
+          const message = { role: "user" as const, content: text, timestamp: Date.now() };
           const entry = { kind: NOTE_ENTRY, model: [message] };
-          const done = await call("note", { text: content }, (opened) =>
-            opened.submit({ type: "write", entry }, ctx),
+          const done = await call("note", { text, requestId }, (opened) =>
+            opened.submit({ type: "write", entry, requestId }, ctx),
           );
 
           digests.noted(name);
