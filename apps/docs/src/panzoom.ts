@@ -1,8 +1,10 @@
-/** Pan and zoom an SVG through its viewBox: drag or scroll moves, pinch or ctrl+scroll zooms at the pointer. */
+/** Pan and zoom an SVG through its viewBox: drag or scroll moves, pinch or ctrl+scroll zooms. */
 
 // Fitting never zooms in past this, so a small view keeps readable text.
 const MAX_FIT_SCALE = 1.4;
 const MAX_SCALE = 3;
+
+type Point = { x: number; y: number };
 
 /** Wires `svg`, fits it once it has a size; returns the functions that fit it again and stop watching its size. */
 export function panZoom(svg: SVGSVGElement) {
@@ -11,7 +13,8 @@ export function panZoom(svg: SVGSVGElement) {
   let scale = 0;
   let x = 0;
   let y = 0;
-  let last: { x: number; y: number } | undefined;
+  // Pressed pointers: one drags, two pinch.
+  const pointers = new Map<number, Point>();
 
   const fitScale = () =>
     Math.min(MAX_FIT_SCALE, svg.clientWidth / width, svg.clientHeight / height);
@@ -27,6 +30,24 @@ export function panZoom(svg: SVGSVGElement) {
     x = (width - svg.clientWidth / scale) / 2;
     y = (height - svg.clientHeight / scale) / 2;
     apply();
+  };
+
+  // Keeps the SVG point under client point `at` in place.
+  const zoom = (at: Point, factor: number) => {
+    const box = svg.getBoundingClientRect();
+    const [px, py] = [at.x - box.left, at.y - box.top];
+    const next = Math.max(fitScale() / 2, Math.min(MAX_SCALE, scale * factor));
+
+    x += px / scale - px / next;
+    y += py / scale - py / next;
+    scale = next;
+  };
+
+  // The middle of the first two pointers and their distance; one pointer has distance 0.
+  const gesture = () => {
+    const [a, b = a] = pointers.values();
+
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.hypot(a.x - b.x, a.y - b.y) };
   };
 
   const resized = new ResizeObserver(() => {
@@ -51,14 +72,9 @@ export function panZoom(svg: SVGSVGElement) {
       event.preventDefault();
 
       if (event.ctrlKey) {
-        const box = svg.getBoundingClientRect();
-        const [px, py] = [event.clientX - box.left, event.clientY - box.top];
-        const factor = Math.exp(-Math.max(-50, Math.min(50, event.deltaY)) * 0.01);
-        const next = Math.max(fitScale() / 2, Math.min(MAX_SCALE, scale * factor));
+        const delta = Math.max(-50, Math.min(50, event.deltaY));
 
-        x += px / scale - px / next;
-        y += py / scale - py / next;
-        scale = next;
+        zoom({ x: event.clientX, y: event.clientY }, Math.exp(-delta * 0.01));
       } else {
         x += event.deltaX / scale;
         y += event.deltaY / scale;
@@ -71,22 +87,34 @@ export function panZoom(svg: SVGSVGElement) {
 
   svg.addEventListener("pointerdown", (event) => {
     svg.setPointerCapture(event.pointerId);
-    last = { x: event.clientX, y: event.clientY };
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   });
 
   svg.addEventListener("pointermove", (event) => {
-    if (last === undefined) {
+    if (!pointers.has(event.pointerId)) {
       return;
     }
 
-    x -= (event.clientX - last.x) / scale;
-    y -= (event.clientY - last.y) / scale;
-    last = { x: event.clientX, y: event.clientY };
+    const before = gesture();
+
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    const after = gesture();
+
+    x -= (after.x - before.x) / scale;
+    y -= (after.y - before.y) / scale;
+
+    if (before.span > 0) {
+      zoom(after, after.span / before.span);
+    }
+
     apply();
   });
 
-  svg.addEventListener("pointerup", () => (last = undefined));
-  svg.addEventListener("pointercancel", () => (last = undefined));
+  const release = (event: PointerEvent) => pointers.delete(event.pointerId);
+
+  svg.addEventListener("pointerup", release);
+  svg.addEventListener("pointercancel", release);
 
   return { fit, stop: () => resized.disconnect() };
 }

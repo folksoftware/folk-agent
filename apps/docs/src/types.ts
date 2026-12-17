@@ -1,8 +1,10 @@
 /** Shapes of the walkthrough: diagram parts, what the panels show, scenarios and their steps. */
 
 export type NodeId = "cli" | "tg" | "tgapi" | "chord" | "conv" | "task" | "anth" | "exa" | "db";
-/** A node, or one of the boxes drawn around nodes. */
-export type Part = NodeId | "daemon" | "harness";
+/** The boxes drawn around nodes. */
+export type BoxId = "daemon" | "harness";
+/** A node, or one of the boxes. */
+export type Part = NodeId | BoxId;
 export type Route = `${NodeId}>${NodeId}`;
 /** A packet's color: a method call, a commit, a view change, or traffic with the outside world. */
 export type Kind = "call" | "commit" | "view" | "ext";

@@ -22,6 +22,8 @@
   --ext: #c4a1f0;
   --font: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius: 8px;
+  /* The sidebar's height when it is a top bar. */
+  --bar: 56px;
 
   /* Type scale, largest first: step title, page tabs, inspector tabs and caption text, controls and content, meta. */
   --size-1: 1rem;
@@ -37,6 +39,7 @@
   --cursor-i-beam: -webkit-image-set(url(/cursor/ibeam@2x.png) 2x) 16 16, text;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 body { display: flex; margin: 0; background: var(--bg); color: var(--text); font: var(--size-2)/1.6 var(--font); -webkit-font-smoothing: antialiased; cursor: var(--cursor); }
 body:active { cursor: var(--cursor-pressed); }
@@ -45,11 +48,11 @@ main { flex: 1; min-width: 0; padding: 48px 24px; }
 #demo { max-width: 1200px; margin: 0 auto; }
 p, h3, pre { cursor: var(--cursor-i-beam); }
 code { font: inherit; color: var(--text-dim); }
-button { font: inherit; color: inherit; cursor: var(--cursor-hand); }
+button { font: inherit; color: inherit; cursor: var(--cursor-hand); -webkit-tap-highlight-color: transparent; }
 button:active:not(:disabled) { cursor: var(--cursor-hand-pressed); }
 button:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
 
-.sidebar { position: sticky; top: 0; flex: none; display: flex; flex-direction: column; gap: 2px; width: 180px; height: 100vh; padding: 48px 12px; border-right: 1px solid var(--border); }
+.sidebar { position: sticky; top: 0; flex: none; display: flex; flex-direction: column; gap: 2px; width: 180px; height: 100dvh; padding: 48px 12px; border-right: 1px solid var(--border); }
 .sidebar button { padding: 6px 12px; border: 0; border-radius: 6px; background: none; color: var(--text-faint); font-size: var(--size-2); text-align: left; transition: background-color 120ms ease, color 120ms ease; }
 .sidebar button:hover { color: var(--text); }
 .sidebar button.on { background: var(--grass-tint); color: var(--grass); }
@@ -60,8 +63,8 @@ button:focus-visible { outline: 2px solid var(--grass); outline-offset: 2px; }
 .tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--grass); }
 .tabs button.dot::before { content: ""; position: absolute; top: 4px; right: -10px; width: 6px; height: 6px; border-radius: 50%; background: var(--grass); }
 
-.switch { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--raised); }
-.switch button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text-faint); font-size: var(--size-4); transition: background-color 120ms ease, color 120ms ease; }
+.switch { display: inline-flex; gap: 2px; max-width: 100%; padding: 2px; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--raised); overflow-x: auto; scrollbar-width: none; }
+.switch button { flex: none; height: 28px; white-space: nowrap; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text-faint); font-size: var(--size-4); transition: background-color 120ms ease, color 120ms ease; }
 .switch button:hover { color: var(--text); }
 .switch button.on { background: var(--grass-tint); color: var(--grass); }
 
@@ -132,7 +135,7 @@ svg.scene { display: block; width: 100%; height: auto; }
 .typing { color: var(--text-faint); font-size: var(--size-5); }
 
 /* Architecture and Deployment: Graphviz's SVG, colors set by the dot; the page supplies the font and the hover states. */
-#architecture:not([hidden]), #deployment:not([hidden]) { display: flex; flex-direction: column; height: calc(100vh - 96px); }
+#architecture:not([hidden]), #deployment:not([hidden]) { display: flex; flex-direction: column; height: calc(100dvh - 96px); }
 .map { position: relative; flex: 1; min-height: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden; }
 .canvas { height: 100%; }
 .canvas > .note { margin: 16px 20px; }
@@ -145,16 +148,24 @@ svg.scene { display: block; width: 100%; height: auto; }
 .map > .btn { position: absolute; top: 12px; right: 12px; }
 #map svg .opens { cursor: var(--cursor-hand); }
 #map svg .opens:hover path { stroke: var(--grass); }
-.crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: var(--size-3); color: var(--text-faint); }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: var(--size-3); color: var(--text-faint); }
 .crumbs span { color: var(--text); }
 .crumbs button { padding: 0; border: 0; background: none; color: var(--text-dim); font: inherit; cursor: var(--cursor-hand); }
 .crumbs button:hover { color: var(--grass); }
 .crumbs i { font-style: normal; }
 
+/* Tablets: the sidebar becomes a top bar. Phones (600px, also in scene.ts): the diagram runs top to bottom. */
 @media (max-width: 960px) {
-  .stage, .pane { grid-template-columns: 1fr; }
-}
-@media (max-width: 720px) {
   body { flex-direction: column; }
-  .sidebar { position: static; flex-direction: row; width: auto; height: auto; padding: 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar { position: static; flex-direction: row; align-items: center; width: auto; height: var(--bar); padding: 0 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+  main { padding: 24px; }
+  .stage, .pane { grid-template-columns: 1fr; }
+  #architecture:not([hidden]), #deployment:not([hidden]) { height: calc(100dvh - var(--bar) - 48px); }
+}
+@media (max-width: 600px) {
+  main { padding: 16px; }
+  svg.scene { max-width: 460px; margin: 0 auto; }
+  .caption { padding: 16px; }
+  .inspector { padding: 0 16px 16px; }
+  #architecture:not([hidden]), #deployment:not([hidden]) { height: calc(100dvh - var(--bar) - 32px); }
 }

@@ -119,12 +119,14 @@ function crumbs(views: Record<string, View>, id: string) {
     .join(`<i>›</i>`);
 }
 
-/** Calls `handle` with the element pressed, unless the press dragged the map. */
+/** Calls `handle` with the element pressed, unless the press dragged the map or a second finger pinched it. */
 function onClick(svg: SVGSVGElement, handle: (target: Element) => void) {
   let down: { x: number; y: number; target: Element } | undefined;
 
   svg.addEventListener("pointerdown", (event) => {
-    down = { x: event.clientX, y: event.clientY, target: event.target as Element };
+    down = event.isPrimary
+      ? { x: event.clientX, y: event.clientY, target: event.target as Element }
+      : undefined;
   });
 
   svg.addEventListener("pointerup", (event) => {
