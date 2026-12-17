@@ -10,6 +10,7 @@ import {
 } from "@folk-agent/link";
 import type { Conversation } from "@folk-agent/runtime";
 import type { Agent } from "./agent.ts";
+import { delivery, entriesAfter, markDelivered } from "./delivery.ts";
 import { INPUT_ENTRY, NOTE_ENTRY } from "./entries.ts";
 import { traceView } from "./trace.ts";
 
@@ -67,6 +68,12 @@ export async function createDaemonHost(
         },
         abort: (ctx) => call("abort", {}, (opened) => opened.abort(ctx)),
         reset: (ctx) => call("reset", {}, (opened) => opened.reset(undefined, ctx)),
+        delivery: async ({ client }, ctx) => delivery(harness, await opening, client, ctx),
+        delivered: ({ client, entry }, ctx) =>
+          call("delivered", { client, entry }, (opened) =>
+            markDelivered(harness, opened, client, entry, ctx),
+          ),
+        entries: async ({ after }, ctx) => entriesAfter(await opening, after, ctx),
       };
     });
   });

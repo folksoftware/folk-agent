@@ -8,13 +8,14 @@ import {
   watchView,
 } from "@folk-agent/core";
 import type { Context } from "@folk-agent/link";
-import type { ConversationView, EntryId, EntryRecord } from "@folk-agent/runtime";
+import type { ConversationView, EntryRecord } from "@folk-agent/runtime";
 import { renderMarkdown } from "telegram-md-entities";
 import { report, type TelegramApi } from "./api.ts";
 
 type SendOptions = Parameters<TelegramApi["sendText"]>[2];
 type Origin = { messageId?: number } | null | undefined;
 
+const CLIENT = "telegram";
 // Telegram shows the typing status for 5 s.
 const TYPING_INTERVAL_MS = 4000;
 // Model Markdown is CommonMark: `__x__` is bold, not Telegram's underline. The rule avoids the default em dashes.
@@ -22,8 +23,8 @@ const RENDER = { underline: false, hrText: "──────────" };
 
 /**
  * Watches the conversation like the CLI does: sends every new answer, reset and failure, whichever interface caused
- * it, quotes what was typed in the CLI, and shows typing while a run works. What the conversation held before the
- * start is not sent. Returns the function that stops it.
+ * it, quotes what was typed in the CLI, and shows typing while a run works. Starts with what came after the last
+ * delivery, so nothing is lost while the client is down. Returns the function that stops it.
  */
 export async function startTranscript(
   api: TelegramApi,
@@ -31,18 +32,22 @@ export async function startTranscript(
   chatId: number,
   context: Context,
 ) {
-  // Seeded from the first view, so nothing it holds is sent.
-  let sent: Set<EntryId> | undefined;
-  // True at the start, so a failure already in the first view is not sent.
-  let failureSent = true;
+  const delivered = await chat.delivery({ client: CLIENT }, context);
+  let handled = delivered;
+  let failureSent = false;
   let typing: ReturnType<typeof setInterval> | undefined;
   let sending: Promise<unknown> = Promise.resolve();
   // The message an input came from, until something is sent in reply to it.
   let replyTo: number | undefined;
 
-  // One at a time, so messages arrive in order.
+  // One at a time, so messages arrive in order; each marks what was handled so far as delivered.
   const send = (text: string, options?: SendOptions) => {
-    sending = sending.then(() => api.sendText(chatId, text, options)).catch(report);
+    const entry = handled;
+
+    sending = sending
+      .then(() => api.sendText(chatId, text, options))
+      .then(() => chat.delivered({ client: CLIENT, entry }, context))
+      .catch(report);
   };
 
   const takeReplyTo = () => {
@@ -103,30 +108,46 @@ export async function startTranscript(
     send(text, { entities, replyTo: takeReplyTo() });
   }
 
-  function update(view: ConversationView) {
-    sent ??= new Set(view.entries.map((entry) => entry.id));
+  async function catchUp() {
+    let page = await chat.entries({ after: handled }, context);
 
-    for (const entry of view.entries) {
-      if (sent.has(entry.id)) {
-        continue;
+    while (page.length > 0) {
+      for (const entry of page) {
+        handled = entry.id;
+
+        if (!isCutOff(entry)) {
+          sendEntry(entry);
+        }
       }
 
-      sent.add(entry.id);
-      sendEntry(entry);
+      // oxlint-disable-next-line no-await-in-loop -- pages follow each other
+      page = await chat.entries({ after: handled }, context);
+    }
+  }
+
+  function update(view: ConversationView) {
+    for (const entry of view.entries) {
+      if (entry.id > handled) {
+        handled = entry.id;
+        sendEntry(entry);
+      }
     }
 
     const live = liveState(view);
+    const failure = live?.runFailure;
 
     setTyping(live?.run !== undefined);
 
-    // The failure stays in the state until the next run starts: send it once.
-    if (live?.runFailure === undefined) {
+    // The failure stays until the next run starts: send it once. One whose run began before the start counts as sent.
+    if (failure === undefined) {
       failureSent = false;
-    } else if (!failureSent) {
+    } else if (!failureSent && (failure.first ?? 0) > delivered) {
       failureSent = true;
-      send(failureText(live.runFailure), { replyTo: takeReplyTo() });
+      send(failureText(failure), { replyTo: takeReplyTo() });
     }
   }
+
+  await catchUp();
 
   const stopWatching = await watchView(chat, update, context);
 
@@ -134,4 +155,11 @@ export async function startTranscript(
     setTyping(false);
     await stopWatching();
   };
+}
+
+/** An answer a daemon restart cut off; its retry sends it whole. */
+function isCutOff(entry: EntryRecord) {
+  const message = entry.model?.[0];
+
+  return message?.role === "assistant" && message.stopReason === "aborted";
 }

@@ -133,6 +133,10 @@ function docState(kind: string, value: Fields): Fields {
     return { notes: Object.keys(value.notes as object).join(",") || "none" };
   }
 
+  if (kind === "folk.delivery") {
+    return { upTo: value.upTo };
+  }
+
   if (kind !== "pi.live") {
     return {};
   }

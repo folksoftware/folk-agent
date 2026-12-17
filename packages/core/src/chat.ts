@@ -2,6 +2,7 @@
 
 import {
   hostKind,
+  int,
   method,
   obj,
   opt,
@@ -11,7 +12,7 @@ import {
   str,
   unknown,
 } from "@folk-agent/link";
-import type { ConversationView } from "@folk-agent/runtime";
+import type { ConversationView, EntryRecord } from "@folk-agent/runtime";
 
 export const Daemon = hostKind("folk.daemon");
 
@@ -22,7 +23,7 @@ export type Principal = { kind: "daemon" } | { kind: "owner" };
 export const ROOT_CONVERSATION = "root";
 
 export const Chat = remote("folk.chat", {
-  version: 4,
+  version: 5,
   // One object per conversation; new names are created on first use.
   params: { conversation: str() },
   hostAddress: () => Daemon(),
@@ -38,6 +39,11 @@ export const Chat = remote("folk.chat", {
     note: method(obj({ text: str(), requestId: opt(str()) })),
     abort: method(),
     reset: method(),
+    /** The newest entry `client` delivered; a new client starts at the newest entry. */
+    delivery: method(obj({ client: str() }), int()),
+    delivered: method(obj({ client: str(), entry: int() })),
+    /** A page of entries after `after`, oldest first. */
+    entries: method(obj({ after: int() }), unknown() as Schema<readonly EntryRecord[]>),
   },
 });
 

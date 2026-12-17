@@ -6,6 +6,7 @@ export {
   type Host,
   type HostError,
   hostKind,
+  int,
   method,
   obj,
   opt,

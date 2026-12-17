@@ -33,7 +33,7 @@ export const crash: Scenario = {
     },
     {
       title: "Clients notice and exit",
-      text: "Both print “Daemon disconnected.” and exit; Docker restarts them.",
+      text: "Both print “Daemon disconnected.” and exit. Docker restarts the Telegram client; the CLI is started again by hand.",
       refs: ["client.ts: disconnected"],
       hl: ["cli", "tg"],
       apply(s) {
@@ -63,13 +63,13 @@ export const crash: Scenario = {
     },
     {
       title: "Clients come back",
-      text: "Both get the current view. The CLI shows the cut answer. Telegram skips entries older than its start, so it never sends that one.",
-      refs: ["telegram transcript.ts"],
+      text: "Both get the current view. The CLI shows the cut answer. Telegram first pages the entries after its delivery and skips the cut answer: the retry sends the whole one.",
+      refs: ["telegram transcript.ts", "daemon delivery.ts"],
       hl: ["cli", "tg"],
       flow: [
         [
           ["cli>chord", "connect", "call"],
-          ["tg>chord", "connect", "call"],
+          ["tg>chord", "delivery(), entries()", "call"],
         ],
         [
           ["chord>cli", "current view", "view"],
@@ -85,12 +85,12 @@ export const crash: Scenario = {
         ];
         s.tg.on = true;
         s.tg.typing = true;
-        s.tg.note = "#18 existed at start: not sent";
+        s.tg.note = "#18 cut off: skipped";
       },
     },
     {
       title: "The request is sent again",
-      text: "After the backoff the same task runs: a fresh stream, and the answer lands in one commit on both screens. An answer that lands while Telegram is still down is never sent there (known gap).",
+      text: "After the backoff the same task runs: a fresh stream, and the answer lands in one commit on both screens. Telegram marks it delivered; had it still been down, it would send the answer when back.",
       refs: ["harness.resume()"],
       hl: ["anth", "cli", "tg"],
       flow: [
@@ -100,6 +100,7 @@ export const crash: Scenario = {
         [["conv>db", "commit", "commit"]],
         ...viewOps("append #19, clear"),
         [["tg>tgapi", "sendMessage", "ext"]],
+        [["tg>chord", "delivered(#19)", "call"]],
       ],
       apply(s) {
         update(s.db.tasks, 16, "running");
