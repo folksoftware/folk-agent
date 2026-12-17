@@ -1,7 +1,7 @@
 /** Input side: long-polls the bot's updates and turns messages into Chat calls. */
 
 import { type ChatReference, logger } from "@folk-agent/core";
-import type { Context } from "@folk-agent/link";
+import { ChordError, type Context } from "@folk-agent/link";
 import { report, type TelegramApi, type TelegramUpdate } from "./api.ts";
 
 type Message = NonNullable<TelegramUpdate["message"]>;
@@ -112,7 +112,14 @@ export function startBot(
     api.getUpdates(offset, stopping.signal).then(
       async (updates) => {
         // The next poll confirms these to Telegram, so it waits until they are stored.
-        await Promise.all(updates.map((update) => handle(update).catch(report)));
+        const handled = await Promise.all(
+          updates.map((update) => handle(update).then(() => true, confirmable)),
+        );
+
+        // The daemon went away mid-call: nothing is confirmed, and Telegram delivers these again after the restart.
+        if (handled.includes(false)) {
+          return;
+        }
 
         const last = updates.at(-1);
 
@@ -138,4 +145,11 @@ export function startBot(
   poll();
 
   return () => stopping.abort();
+}
+
+/** Logs a failed call. Its update is confirmed anyway, unless the daemon went away mid-call: it may not be stored. */
+function confirmable(error: unknown) {
+  report(error);
+
+  return !(error instanceof ChordError && error.code === "unavailable");
 }

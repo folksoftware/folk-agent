@@ -1,6 +1,7 @@
 /** The daemon-client link: Chord, re-exported until we write our own. */
 
 export {
+  ChordError,
   createHost,
   defineFacet,
   type Host,
