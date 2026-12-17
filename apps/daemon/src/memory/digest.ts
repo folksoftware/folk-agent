@@ -12,15 +12,20 @@ import {
   type ModelRef,
 } from "@folk-agent/runtime";
 import { INPUT_ENTRY, NOTE_ENTRY } from "../entries.ts";
-import { CORE, Memory, type MemoryState, type Note, noteProblem, PATH_SCHEMA } from "./doc.ts";
+import {
+  CORE,
+  Memory,
+  type MemoryState,
+  type Note,
+  type NoteWrite,
+  noteProblem,
+  PATH_SCHEMA,
+} from "./doc.ts";
 
 export type DigestDeps = { harness: Harness; models: Models; model: ModelRef };
 
 type Notes = Record<string, Note>;
-type Changes = {
-  write: { path: string; body: string; description?: string; readIf?: string }[];
-  delete: string[];
-};
+type Changes = { write: NoteWrite[]; delete: string[] };
 type Outcome = { written: string[]; deleted: string[]; skipped: string[] };
 
 const log = logger("daemon");

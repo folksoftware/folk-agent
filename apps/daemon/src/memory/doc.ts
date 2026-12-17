@@ -4,6 +4,8 @@ import { defineDoc } from "@folk-agent/runtime";
 
 export type Note = { description: string; readIf: string; body: string; updated: string };
 export type MemoryState = { notes: Record<string, Note> };
+/** A note as a tool writes it; the core note needs no description or read-if. */
+export type NoteWrite = { path: string; body: string; description?: string; readIf?: string };
 
 type NoteFields = Pick<Note, "description" | "readIf" | "body">;
 

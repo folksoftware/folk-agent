@@ -9,7 +9,6 @@ cp apps/daemon/.env.example apps/daemon/.env
 
 pnpm start:daemon
 pnpm start:cli
-pnpm start:docs
 
 
 # -- run telegram client

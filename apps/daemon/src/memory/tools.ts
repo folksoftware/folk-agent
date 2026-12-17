@@ -7,12 +7,11 @@ import {
   type ToolExecutionApi,
   type ToolExecutionResult,
 } from "@folk-agent/runtime";
-import { CORE, checkNote, Memory, type Note, PATH_SCHEMA } from "./doc.ts";
+import { CORE, checkNote, Memory, type Note, type NoteWrite, PATH_SCHEMA } from "./doc.ts";
 import { memorySection } from "./prompt.ts";
 
 type Notes = Record<string, Note>;
 type PathArgs = { path: string };
-type WriteArgs = PathArgs & Pick<Note, "body"> & Partial<Pick<Note, "description" | "readIf">>;
 type EditArgs = PathArgs & { oldText: string; newText: string };
 
 const path = {
@@ -66,7 +65,7 @@ const memoryWrite = defineTool({
   },
   replay: "safe",
   execute: async (args, api, context) => {
-    const { path: target, body, description = "", readIf = "" } = args as WriteArgs;
+    const { path: target, body, description = "", readIf = "" } = args as NoteWrite;
 
     checkNote(target, { description, readIf, body });
 

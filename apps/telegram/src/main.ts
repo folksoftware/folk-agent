@@ -18,8 +18,8 @@ if (token === undefined) {
   throw new Error("TELEGRAM_BOT_TOKEN is not set in apps/telegram/.env");
 }
 
-// Unset means NaN, which no chat matches: the bot then only tells senders their ID.
-const ownerId = Number(process.env.TELEGRAM_OWNER_ID);
+// Unset or empty means NaN, which no chat matches: the bot then only tells senders their ID.
+const ownerId = Number(process.env.TELEGRAM_OWNER_ID || NaN);
 const groupIds = (process.env.TELEGRAM_GROUP_IDS ?? "").split(",").filter(Boolean).map(Number);
 const refusal = process.env.TELEGRAM_REFUSAL || undefined;
 const hasOwner = !Number.isNaN(ownerId);
