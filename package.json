@@ -2,6 +2,7 @@
   "name": "folk-agent",
   "private": true,
   "description": "An agent: durable, tool-using, with long-term memory.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "start:daemon": "scripts/start daemon",

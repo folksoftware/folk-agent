@@ -25,3 +25,10 @@ pnpm start:docs
 cp .env.example .env
 pnpm remote:deploy
 ```
+
+## License
+
+Copyright © 2026 [Folk Software](https://folk.software). MIT - see [`LICENSE`](LICENSE).
+
+Except the docs app's [font](apps/docs/src/fonts/LICENSE) (OFL 1.1) and
+[cursors](apps/docs/public/cursor), borrowed from [tonsky](https://tonsky.me/).
