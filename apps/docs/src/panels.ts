@@ -75,7 +75,12 @@ function renderCli(s: State) {
     return `<div class="help">${esc(s.cli.after ?? "(not running)")}</div>`;
   }
 
-  let html = `<div class="help">Enter sends. Ctrl+C aborts…</div><br>`;
+  // As in the CLI: a blank line before the entries and one above the prompt.
+  let html = `<div class="help">Enter sends. Ctrl+C aborts…</div>`;
+
+  if (s.cli.lines.length > 0) {
+    html += "<br>";
+  }
 
   for (const line of s.cli.lines) {
     html += `<div class="${line.c}">${esc(line.t)}</div>`;
