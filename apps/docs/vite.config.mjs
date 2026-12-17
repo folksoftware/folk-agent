@@ -1,4 +1,4 @@
-/** Vite: serves the architecture and deployment views, built fresh on every request (needs Graphviz and Docker). */
+/** Vite: draws the architecture and deployment views per request, or once into the build (needs Graphviz and Docker). */
 
 import { execFile } from "node:child_process";
 import { join } from "node:path";
@@ -73,6 +73,16 @@ export default {
             res.end(JSON.stringify(view));
           }, next);
         });
+      },
+      async generateBundle() {
+        const [map, view] = await Promise.all([architecture(), deployment()]);
+
+        this.emitFile({
+          type: "asset",
+          fileName: "architecture.json",
+          source: JSON.stringify(map),
+        });
+        this.emitFile({ type: "asset", fileName: "deployment.json", source: JSON.stringify(view) });
       },
     },
   ],

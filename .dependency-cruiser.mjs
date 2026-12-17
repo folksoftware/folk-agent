@@ -57,6 +57,8 @@ export default {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
+    // The docs build `pnpm publish:docs` leaves behind is not source.
+    exclude: { path: "/\\.vercel/" },
     tsPreCompilationDeps: true,
     enhancedResolveOptions: {
       exportsFields: ["exports"],

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Publishes the docs app to Vercel: builds it here (Graphviz, Docker), uploads only the static files.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+case "${1:?usage: scripts/publish docs}" in
+  docs)
+    cd apps/docs
+    pnpm exec vite build --outDir .vercel/output/static --emptyOutDir
+    echo '{"version":3}' > .vercel/output/config.json
+    exec vercel deploy --prebuilt --prod
+    ;;
+  *)
+    echo "unknown target: $1" >&2
+    exit 1
+    ;;
+esac

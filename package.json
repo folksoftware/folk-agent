@@ -10,6 +10,7 @@
     "start:cli": "scripts/start cli",
     "start:telegram": "scripts/start telegram",
     "start:docs": "scripts/start docs",
+    "publish:docs": "scripts/publish docs",
     "remote:deploy": "scripts/remote deploy",
     "remote:cli": "scripts/remote cli",
     "remote:logs": "scripts/remote logs --follow",
