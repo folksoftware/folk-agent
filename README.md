@@ -4,7 +4,7 @@ An agent with web search and memory. A daemon keeps the conversations in SQLite 
 
 ### Install
 
-Requires Node 24+ (see [`.node-version`](.node-version)) and pnpm.
+Requires Node 24+ and pnpm.
 
 ```sh
 pnpm install
@@ -12,7 +12,7 @@ cp apps/daemon/.env.example apps/daemon/.env
 pnpm start
 ```
 
-`pnpm start` starts the daemon in the background (if not already running) and opens the CLI. To try it without an API key, run `MODEL=faux pnpm start`.
+To try it without an API key, run `MODEL=faux pnpm start`.
 
 ### Processes
 
