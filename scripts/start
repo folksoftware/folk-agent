@@ -1,11 +1,59 @@
 #!/usr/bin/env bash
-# Runs an app here: daemon, daemon:offline (local Ollama), cli, telegram, docs.
+# Runs an app here: local (daemon + cli), daemon, daemon:offline (local Ollama), cli, telegram, docs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 OLLAMA=localhost:11434
 
-case "${1:?usage: scripts/start daemon|daemon:offline|cli|telegram|docs}" in
+socket_alive() {
+  node -e '
+    import net from "node:net";
+    const socket = net.connect("data/agent.sock");
+    socket.on("connect", () => { socket.destroy(); process.exit(0); });
+    socket.on("error", () => process.exit(1));
+  '
+}
+
+case "${1:?usage: scripts/start local|daemon|daemon:offline|cli|telegram|docs}" in
+  local)
+    if socket_alive; then
+      exec node apps/cli/src/main.ts
+    fi
+
+    mkdir -p data
+    node apps/daemon/src/main.ts > data/daemon.log 2>&1 &
+    daemon_pid=$!
+
+    cleanup() {
+      kill "$daemon_pid" 2>/dev/null || true
+      wait "$daemon_pid" 2>/dev/null || true
+    }
+
+    trap cleanup EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+
+    for _ in {1..50}; do
+      if socket_alive; then
+        break
+      fi
+
+      if ! kill -0 "$daemon_pid" 2>/dev/null; then
+        cat data/daemon.log >&2
+        exit 1
+      fi
+
+      sleep 0.1
+    done
+
+    if ! socket_alive; then
+      echo "Daemon did not start in time:" >&2
+      cat data/daemon.log >&2
+      exit 1
+    fi
+
+    node apps/cli/src/main.ts
+    ;;
   docs)
     exec pnpm --dir apps/docs exec vite --open
     ;;
